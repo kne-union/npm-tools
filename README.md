@@ -77,6 +77,24 @@ npm i --save @kne/npm-tools
 | `installSkills` | `[--target] [--sync-url] [--token] [--type] [--name] [--category] [--dry-run]` | 单独重装技能 / 规则（不写 MCP 配置） |
 | `generateOpenApiSignature` | `[--app-id] [--app-secret] [--expire-seconds]` | 生成 developer-document Open API 签名参数（输出 JSON） |
 | `packApp` | `[--dir] [--out] [--name] [--version] [--upload] [--api-url] [--token]` | 检查并打包应用中心部署包（zip），可上传到 developer-document 并输出 `fileId` |
+| `init` | `<project> [template] [--<prompt>=<value>] [-y]` | 使用模板初始化项目；传入任意 `--<prompt>` 或 `-y` 时跳过交互 |
+
+#### init
+
+通过模板初始化新项目，支持命令行直接传入模板 prompt 以跳过交互（含模板 `prompts.json` 中的自定义 prompt）。
+
+| 选项 | 说明 |
+|------|------|
+| `--<prompt>=<value>` / `--<prompt> <value>` | 注入 prompt 值，如 `--packageName=@kne/demo --description="描述"`；短横线 / 下划线自动转 camelCase |
+| `-y`, `--yes` | 所有未传的 prompt 使用默认值，不询问 |
+| `-h`, `--help` | 打印 init 帮助 |
+
+传入任意 `--<prompt>` 或 `-y` 即进入非交互模式；不传 template 时默认使用 `@kne-template/node`。
+
+```bash
+npx @kne/npm-tools init remote-ssr @kne-template/node --packageName=@kne/remote-ssr --description="SSR 渲染器"
+npx @kne/npm-tools init demo --yes
+```
 
 #### packApp
 
@@ -310,7 +328,7 @@ npx @kne/npm-tools localeToI18n --dry-run
 | `getNextMinorVersion()` | - | `Promise<string>` | 获取下一个次版本号 |
 | `getNextPatchVersion()` | - | `Promise<string>` | 获取下一个修订号 |
 | `getPackageInfo(key)` | `key: string` | `Promise<any>` | 获取 package.json 字段 |
-| `initProject(name, template, version)` | - | `Promise<void>` | 初始化项目 |
+| `initProject(name, template, version, options)` | `options: { answers, nonInteractive }` | `Promise<void>` | 初始化项目；传入 answers 或 nonInteractive 时跳过交互 |
 | `deployPrompts(type)` | `type: string` | `Promise<void>` | 部署 prompts |
 | `generateEntryHtml()` | - | `Promise<void>` | 生成入口 HTML |
 | `generateManifest()` | - | `Promise<void>` | 生成 manifest |
@@ -355,6 +373,9 @@ const version = await npmTool.getLatestVersion('@kne/mini-core');
 
 // 初始化项目
 await npmTool.initProject('my-project', '@kne-template/libs');
+await npmTool.initProject('my-project', '@kne-template/node', undefined, {
+  answers: {packageName: '@kne/my-project', description: '项目描述'}
+});
 
 // 部署 prompts
 await npmTool.deployPrompts('frontend-libs');
